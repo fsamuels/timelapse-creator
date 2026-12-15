@@ -6,7 +6,10 @@ Description=Run timelapse-capture.service every 15 minutes
 Wants=timelapse-capture-fast.timer
 
 [Timer]
-OnCalendar=*:0/15
+# 20s past the quarter-hour, so timelapse-capture-fast.service's on-the-minute
+# run (~10s) finishes before this one's ~3 min of yt-dlp + page regeneration
+# starts competing with it for the Pi Zero W's single core and SD card.
+OnCalendar=*:0/15:20
 Persistent=true
 
 [Install]

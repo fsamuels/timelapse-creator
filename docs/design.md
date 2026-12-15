@@ -215,7 +215,9 @@ the Pi Zero W: one regular run (Python startup ~10s, ~7s per saved image cam, ~3
 service never starts a new run while the previous one is active, so every quarter-hour
 would drop 2–3 one-minute frames. Instead `capture/main.py` takes `--min-interval` /
 `--max-interval` filters on `interval_minutes`: `timelapse-capture.service` (every 15 min,
-`Nice=10`) runs `--min-interval 15`, and `timelapse-capture-fast.service` (every minute, no
+offset to :20 past so it doesn't start on the same second as a fast run, and at `Nice=10` /
+lowest best-effort I/O priority so its ~3-minute run doesn't slow the 2–3 fast runs it
+overlaps) runs `--min-interval 15`, and `timelapse-capture-fast.service` (every minute, no
 page regeneration or healthcheck ping) runs `--max-interval 14`. Config stays the only
 place a cam's schedule lives — setting a cam back to 15 moves it back to the regular
 service with no unit-file change, leaving the fast timer a cheap no-op until it's next
@@ -426,7 +428,8 @@ downloaded per day.
   symlink.
 - **Capture-lapse placeholders in the gallery (2026-10):** `gallery_items()` interleaves a
   dashed placeholder tile, same grid-cell size as a thumbnail, wherever consecutive frames
-  are further apart than the cam's stale threshold (`stale_after_for()`, 2 × `interval_minutes`
+  are further apart than the cam's stale threshold (`stale_after_for()`, 2 × `interval_minutes`,
+  floored to 15 min
   — the same rule as the status badge, so a capture running a few minutes late never trips it
   and the two views agree). One tile per lapse regardless of how many captures it spans, showing
   its duration (large, bold, black on white so it stands out among the photos) and start → end. A lapse still in progress (newest frame → now) gets a tile at
@@ -453,7 +456,11 @@ downloaded per day.
 - **Health/status:** last frame per cam, how long ago, and a staleness flag drive the
   `LIVE`/`STALE` pill and card border. Each cam's stale threshold is `STALE_MULTIPLIER` (2)
   × its own configured `interval_minutes` — not a single global cutoff — since cams can run
-  on different cadences (see Component 1's per-cam interval note). A cam with archived
+  on different cadences (see Component 1's per-cam interval note). Intervals under 15 min
+  are floored to 15 (`STALE_MIN_INTERVAL_MINUTES`) for this purpose: the page only
+  regenerates every 15 minutes, and a fast-polled camera may upload less often than it's
+  polled, so a 1-min cam's literal 2-minute threshold would flag it stale (and put a lapse
+  tile between every gallery frame) while it's working fine. A cam with archived
   frames but no entry in the current config (decommissioned) always reads as stale rather
   than guessing an interval for it. Status needs the persisted `capture.log` from
   Component 1 — it can't be derived from successful frames alone, since a stuck/failing cam

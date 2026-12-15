@@ -84,6 +84,13 @@ def test_stale_after_for_uses_cam_declared_interval():
     assert generate.stale_after_for({"interval_minutes": 30}) == timedelta(minutes=60)
 
 
+def test_stale_after_for_floors_sub_15_minute_intervals():
+    # 1-min cams (Bluewood opening day) mustn't read stale between 15-min page
+    # regenerations, or when the camera uploads less often than it's polled.
+    assert generate.stale_after_for({"interval_minutes": 1}) == timedelta(minutes=30)
+    assert generate.stale_after_for({"interval_minutes": 15}) == timedelta(minutes=30)
+
+
 def test_stale_after_for_orphaned_cam_is_always_stale():
     assert generate.stale_after_for(None) == timedelta(0)
 
@@ -612,7 +619,7 @@ def test_build_page_data_computes_runway_from_disk_and_burn_rate(tmp_path):
 
 def test_build_page_data_counts_stale_and_total_cams(tmp_path):
     _write_frame(tmp_path, "bluewood", "summit", "2026-07-16T12-00-00-000000-0800")
-    _write_frame(tmp_path, "bluewood", "base", "2026-07-16T12-00-00-000000-0800")
+    _write_frame(tmp_path, "bluewood", "base", "2026-07-16T11-30-00-000000-0800")
     now = datetime(2026, 7, 16, 12, 15, tzinfo=PACIFIC)
 
     data = generate.build_page_data(
@@ -620,8 +627,8 @@ def test_build_page_data_counts_stale_and_total_cams(tmp_path):
         None,
         now,
         cam_config={
-            "summit": {"interval_minutes": 15},  # fresh
-            "base": {"interval_minutes": 1},  # instantly stale by now
+            "summit": {"interval_minutes": 15},  # fresh: 15 min old, threshold 30
+            "base": {"interval_minutes": 15},  # stale: 45 min old, threshold 30
         },
     )
 
