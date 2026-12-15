@@ -64,6 +64,12 @@ RECENT_FRAME_COUNT = 100  # frames shown on each cam's recent gallery page
 RECENT_DAYS = 31  # the compact recent-activity strip on each cam card
 HEATMAP_LEVELS = 2  # off / low / high — see _level()
 STALE_MULTIPLIER = 2  # flag a cam stale after this many missed capture intervals
+# Intervals shorter than this are treated as this long when computing the stale
+# threshold: the page itself only regenerates every 15 min (after each
+# timelapse-capture.timer run), and a sub-15-min cam's camera may upload less
+# often than it's polled — either would otherwise flag a healthy cam stale and
+# put a lapse tile between every gallery frame.
+STALE_MIN_INTERVAL_MINUTES = 15
 RUNWAY_WARN_DAYS = 14  # runway at or below this is flagged in warning red
 DISK_FREE_WARN_PCT = 25  # % free at or below this turns the disk bar yellow
 DISK_FREE_CRITICAL_PCT = 10  # % free at or below this turns the disk bar red
@@ -726,11 +732,14 @@ def stale_after_for(cam_cfg):
     as unmanaged, so it always reads as stale rather than guessing an interval
     for it. A cam that *is* configured must declare its own
     ``interval_minutes``; there's no code-side default to drift out of sync
-    with the actual capture schedule.
+    with the actual capture schedule. Intervals below
+    ``STALE_MIN_INTERVAL_MINUTES`` are floored to it (e.g. a 1-min cam goes
+    stale after 30 min, not 2).
     """
     if cam_cfg is None:
         return timedelta(0)
-    return timedelta(minutes=STALE_MULTIPLIER * cam_cfg["interval_minutes"])
+    interval = max(cam_cfg["interval_minutes"], STALE_MIN_INTERVAL_MINUTES)
+    return timedelta(minutes=STALE_MULTIPLIER * interval)
 
 
 def _site_sort_key(site_order):

@@ -65,7 +65,7 @@ if [ -n "$CHANGED_UNITS" ]; then
   sudo systemctl daemon-reload
   sudo systemctl restart timelapse-capture.timer timelapse-web.service timelapse-update.timer
   # Idempotent; picks up timers added after the Pi was first set up.
-  sudo systemctl enable --now timelapse-net-watchdog.timer
+  sudo systemctl enable --now timelapse-net-watchdog.timer timelapse-capture-fast.timer
 fi
 
 echo "==> Done"

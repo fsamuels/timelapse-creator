@@ -26,14 +26,21 @@ and appends a capture-log entry if the config has one. This is what the Pi runs 
 running it locally is mostly for testing a config change before deploying it.
 
 ```
-usage: python -m capture.main [-h] [--config CONFIG]
+usage: python -m capture.main [-h] [--config CONFIG] [--min-interval N]
+                               [--max-interval N]
 
 options:
-  --config CONFIG  Path to a capture config YAML file (default: capture/config.yaml)
+  --config CONFIG     Path to a capture config YAML file (default: capture/config.yaml)
+  --min-interval N    Only consider cams whose interval_minutes is >= N
+  --max-interval N    Only consider cams whose interval_minutes is <= N
 ```
+
+The interval filters split cams across the Pi's two capture timers: the regular 15-minute
+service runs `--min-interval 15`, the every-minute fast service runs `--max-interval 14`.
 
 ```bash
 python -m capture.main --config capture/config.pi.yaml
+python -m capture.main --config capture/config.pi.yaml --max-interval 14   # fast cams only
 ```
 
 ## capture/sync_archive.py — mirror the Pi's archive locally
