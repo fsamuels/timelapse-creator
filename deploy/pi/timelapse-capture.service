@@ -15,7 +15,11 @@ WorkingDirectory=/opt/timelapse-creator
 # capture/fetch.py's `subprocess.run(["yt-dlp", ...])` fails with ENOENT for
 # every type: youtube cam (see Hawaii cams outage, 2026-08-06).
 Environment=PATH=/opt/timelapse-creator/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
-ExecStart=/opt/timelapse-creator/.venv/bin/python -m capture.main --config capture/config.pi.yaml
+# Lower priority than timelapse-capture-fast.service, so on the quarter-hour
+# ticks where both run at once the single-core Pi gives the 1-minute cams first
+# claim on the CPU. --min-interval 15 leaves those cams to the fast service.
+Nice=10
+ExecStart=/opt/timelapse-creator/.venv/bin/python -m capture.main --config capture/config.pi.yaml --min-interval 15
 # Tell healthchecks.io a capture run finished (no-op unless HC_PING_URL is set).
 # Before page generation so a slow/failed render can't delay or suppress it.
 ExecStartPost=-/usr/bin/bash /opt/timelapse-creator/deploy/pi/ping-healthcheck.sh

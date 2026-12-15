@@ -1,5 +1,9 @@
 [Unit]
 Description=Run timelapse-capture.service every 15 minutes
+# Pull in the fast-cadence timer whenever this one starts (boot, or update.sh's
+# restart). Needed so the update.sh run that first pulls the fast timer — still
+# the *old* update.sh, which doesn't enable new timers — starts it anyway.
+Wants=timelapse-capture-fast.timer
 
 [Timer]
 OnCalendar=*:0/15

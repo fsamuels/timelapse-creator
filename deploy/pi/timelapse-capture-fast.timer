@@ -1,0 +1,12 @@
+[Unit]
+Description=Run timelapse-capture-fast.service every minute
+
+[Timer]
+OnCalendar=*:*:00
+# Default AccuracySec is 1min, which would let systemd coalesce/delay these
+# ticks by up to a whole interval.
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

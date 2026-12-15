@@ -80,7 +80,8 @@ here as a reference for any future card swap.
    sudo cp deploy/pi/timelapse-capture.service deploy/pi/timelapse-capture.timer \
            deploy/pi/timelapse-web.service deploy/pi/timelapse-update.service \
            deploy/pi/timelapse-update.timer deploy/pi/timelapse-net-watchdog.service \
-           deploy/pi/timelapse-net-watchdog.timer /etc/systemd/system/
+           deploy/pi/timelapse-net-watchdog.timer deploy/pi/timelapse-capture-fast.service \
+           deploy/pi/timelapse-capture-fast.timer /etc/systemd/system/
    ```
 
 5. **Adjust the placeholder paths** in the unit files if your clone or venv don't live
@@ -96,7 +97,14 @@ here as a reference for any future card swap.
    sudo systemctl enable --now timelapse-web.service
    sudo systemctl enable --now timelapse-update.timer
    sudo systemctl enable --now timelapse-net-watchdog.timer
+   sudo systemctl enable --now timelapse-capture-fast.timer
    ```
+
+   `timelapse-capture.timer` (every 15 min) captures cams with `interval_minutes` >= 15;
+   `timelapse-capture-fast.timer` (every minute) captures any cam set below 15, so a slow
+   regular run (yt-dlp cams + status-page regeneration, ~3 min) can't make them skip ticks.
+   With no such cam configured, each fast tick is a ~10s no-op. The capture timer also
+   `Wants=` the fast timer, so restarting it starts the fast one too.
 
 7. Watch it run:
 

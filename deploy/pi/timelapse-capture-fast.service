@@ -1,0 +1,15 @@
+[Unit]
+Description=Capture fast-cadence webcam frames (interval_minutes <= 14) for timelapse-creator (Pi)
+
+[Service]
+# Separate from timelapse-capture.service so the regular run (yt-dlp cams +
+# status-page regeneration, ~3 min on the Pi Zero W) can't block these ticks:
+# a oneshot never starts a new run while the previous one is still active.
+# Which cams land here is decided by interval_minutes in config.pi.yaml alone —
+# setting a cam back to >= 15 moves it back to the regular service, and this
+# one becomes a ~10s no-op each minute.
+Type=oneshot
+TimeoutStartSec=5min
+WorkingDirectory=/opt/timelapse-creator
+Environment=PATH=/opt/timelapse-creator/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/timelapse-creator/.venv/bin/python -m capture.main --config capture/config.pi.yaml --max-interval 14

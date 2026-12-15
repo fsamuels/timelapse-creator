@@ -41,6 +41,12 @@
 # A new oregon site adds spout-springs-east (ODOT TripCheck image, OR 204 at
 # Spout Springs, East-facing), every 15 min.
 #
+# summit and base run every 1 minute for Bluewood's 2026-12-16 opening day (and
+# likely the 17th), to catch crowd/lift-line motion that 15-min frames can't.
+# Cams with interval_minutes <= 14 are captured by timelapse-capture-fast.timer
+# (every minute) instead of the regular 15-minute timer — see deploy/pi/. Set
+# both back to 15 afterwards; no unit-file change needed for that.
+#
 # stats_disabled (web/generate.py): manual per-cam override that skips the
 # byte/heatmap scan and shows a "stats disabled" message on the card
 # instead. Was set on every cam except base as a temporary performance fix
@@ -91,12 +97,12 @@ cams:
     site: bluewood
     type: image
     url: "https://cameraftpapi.drivehq.com/api/Camera/LastImageaspx/shareID17403860/bwdsummit.jpg?"
-    interval_minutes: 15
+    interval_minutes: 1  # opening weekend 2026-12-16/17; back to 15 after
   base:
     site: bluewood
     type: image
     url: "https://cameraftpapi.drivehq.com/api/Camera/LastImageaspx/shareID17403629/bwdbase.jpg?"
-    interval_minutes: 15
+    interval_minutes: 1  # opening weekend 2026-12-16/17; back to 15 after
   # North Carolina cams disabled 2026-07-25: no time yet to migrate the Pi to
   # the 64GB card, and these were adding to disk pressure. Commented out
   # rather than deleted since we intend to re-enable once the card migration
