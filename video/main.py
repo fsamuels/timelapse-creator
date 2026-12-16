@@ -175,6 +175,11 @@ def select_frames(args):
     selected = frames.load_frames(args.input)
     selected = frames.filter_date_range(selected, since=args.since, until=args.until)
 
+    before = len(selected)
+    selected = frames.drop_unreadable_frames(selected)
+    if len(selected) != before:
+        log.info("dropped %d unreadable frame(s)", before - len(selected))
+
     if args.drop_dark:
         before = len(selected)
         selected = frames.drop_dark_frames(selected, args.dark_threshold)

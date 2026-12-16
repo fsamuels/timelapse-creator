@@ -277,3 +277,49 @@ def test_proportional_durations_rejects_non_increasing_timestamps():
 
     with pytest.raises(ValueError):
         frames.proportional_durations(frame_list, target_duration=10)
+
+
+def test_drop_unreadable_frames_drops_corrupt_and_truncated(tmp_path):
+    good = tmp_path / "good.jpg"
+    garbage = tmp_path / "garbage.jpg"
+    truncated = tmp_path / "truncated.jpg"
+    _write_jpeg(good, size=(200, 200))
+    garbage.write_bytes(b"not a real jpeg")
+    # A capture cut off mid-transfer: valid JPEG header, missing the rest.
+    truncated.write_bytes(good.read_bytes()[: len(good.read_bytes()) // 2])
+    frame_list = [
+        (good, datetime(2026, 1, 1)),
+        (garbage, datetime(2026, 1, 2)),
+        (truncated, datetime(2026, 1, 3)),
+    ]
+
+    result = frames.drop_unreadable_frames(frame_list)
+
+    assert [p.name for p, _ in result] == ["good.jpg"]
+
+
+def test_select_frames_drops_unreadable_without_any_filter(tmp_path):
+    """Regression: with no --drop-dark/--keep-dark, a corrupt frame used to reach
+    ffmpeg, which stopped there and silently truncated the rest of the video."""
+    import argparse
+
+    from video.main import select_frames
+
+    month = tmp_path / "2026" / "12"
+    month.mkdir(parents=True)
+    names = [f"2026-12-16T07-2{i}-00-000000-0800.jpg" for i in range(3)]
+    _write_jpeg(month / names[0])
+    (month / names[1]).write_bytes(b"truncated capture")
+    _write_jpeg(month / names[2])
+    args = argparse.Namespace(
+        input=tmp_path,
+        since=None,
+        until=None,
+        drop_dark=False,
+        keep_dark=False,
+        dedupe=False,
+    )
+
+    selected = select_frames(args)
+
+    assert [p.name for p, _ in selected] == [names[0], names[2]]

@@ -48,6 +48,11 @@ def run_ffmpeg(concat_script, output_path, tmp_dir):
         [
             "ffmpeg",
             "-y",
+            # Exit non-zero on any decode error. Without it, a frame the concat
+            # demuxer can't open ends the input early and ffmpeg still exits 0,
+            # so the video is silently truncated (frames.drop_unreadable_frames
+            # filters these out first; this is the backstop).
+            "-xerror",
             "-f",
             "concat",
             "-safe",
