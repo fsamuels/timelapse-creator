@@ -91,6 +91,10 @@ def main():
     selected = frames.load_frames(args.input)
     selected = frames.filter_date_range(selected, since=args.since, until=args.until)
     selected = frames.subsample_daily(selected, at_hour=args.at_hour)
+    # After subsampling, not before: checking first would decode every frame in
+    # the range (hundreds of thousands at a 1-minute cadence) to keep ~1/day.
+    # The tradeoff is a day whose picked frame is corrupt drops out entirely.
+    selected = frames.drop_unreadable_frames(selected)
     log.info("subsampled to %d day(s)", len(selected))
 
     if not selected:

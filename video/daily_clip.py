@@ -70,6 +70,7 @@ def main():
 
     selected = frames.load_frames(args.input)
     selected = frames.filter_date_range(selected, since=target_date, until=target_date)
+    selected = frames.drop_unreadable_frames(selected)
 
     if args.drop_dark:
         before = len(selected)

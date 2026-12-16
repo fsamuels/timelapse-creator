@@ -84,12 +84,15 @@ def mean_brightness(path):
         return ImageStat.Stat(image.convert("L")).mean[0]
 
 
-def _readable_frames(frame_list):
+def drop_unreadable_frames(frame_list):
     """frame_list with any frame that fails to decode dropped and logged.
 
     A corrupt/truncated frame (e.g. a capture-time glitch that made it into
     the raw archive -- this project never drops frames at capture time) must
     not abort an entire video build; skip it here instead, at build time.
+    Every build path runs this, filters or not: handed a corrupt frame,
+    ffmpeg's concat demuxer stops at it and (without -xerror) still exits 0,
+    silently truncating the video at that point.
     """
     kept = []
     for path, ts in frame_list:
@@ -111,7 +114,7 @@ def drop_dark_frames(frame_list, threshold):
     """
     return [
         (path, ts)
-        for path, ts in _readable_frames(frame_list)
+        for path, ts in drop_unreadable_frames(frame_list)
         if mean_brightness(path) >= threshold
     ]
 
@@ -125,7 +128,9 @@ def drop_bright_frames(frame_list, threshold):
     rather than raising.
     """
     return [
-        (path, ts) for path, ts in _readable_frames(frame_list) if mean_brightness(path) < threshold
+        (path, ts)
+        for path, ts in drop_unreadable_frames(frame_list)
+        if mean_brightness(path) < threshold
     ]
 
 

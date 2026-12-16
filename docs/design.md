@@ -275,9 +275,15 @@ Pipeline:
      not needed for the on-demand case this first pass targets.
    - A frame that fails to decode (corrupt/truncated — a capture-time glitch that made it
      into the raw archive, since this project never drops frames at capture time) is skipped
-     with a logged warning rather than aborting the whole build. Applies wherever brightness
-     is checked (`--drop-dark`/`--keep-dark`), since that's the one place `frames.py` has to
-     actually open every image.
+     with a logged warning rather than aborting the whole build
+     (`frames.drop_unreadable_frames`). Runs on **every** build, filters or not — originally it
+     only ran inside `--drop-dark`/`--keep-dark`, and an unfiltered build handed a truncated
+     frame (2026-12-16, Bluewood base) to ffmpeg, whose concat demuxer stopped there and still
+     exited 0, silently cutting the last ~40 frames off the video. ffmpeg also now runs with
+     `-xerror` as a backstop, so any decode error that slips past this check fails the build
+     instead of truncating it. `season_video.py` checks after subsampling to one frame/day
+     (checking every frame first would mean decoding the whole range), so a day whose picked
+     frame is corrupt drops out rather than falling back to another frame.
 3. **Time** each frame, one of two modes:
    - **Uniform** (`--fps`, default 24): every frame gets equal screen time, `1/fps` seconds.
      The right mode for the webcams' fixed 15-minute cadence.
