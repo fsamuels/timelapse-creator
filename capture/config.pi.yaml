@@ -38,6 +38,8 @@
 # Heavier per-fetch than a plain image GET (yt-dlp resolution + ffmpeg
 # decode), so kept at every 15 min for now but worth revisiting if Pi CPU
 # load climbs.
+# mt-spokane (washington site) is a third `type: youtube` cam, pinned to a watch
+# URL like the Hawaii ones; if it goes stale, re-check the Mt. Spokane live stream.
 # A new oregon site adds spout-springs-east (ODOT TripCheck image, OR 204 at
 # Spout Springs, East-facing), every 15 min.
 #
@@ -92,6 +94,12 @@ cams:
     site: washington
     type: image
     url: "https://cs1.pixelcaster.com/dnc-kalaloch/kalaloch.jpg"
+    interval_minutes: 15
+  mt-spokane:
+    site: washington
+    type: youtube
+    display_name: "Mt. Spokane"
+    url: "https://www.youtube.com/watch?v=0i8hMjxhnho"
     interval_minutes: 15
   summit:
     site: bluewood
