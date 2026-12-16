@@ -57,7 +57,8 @@ whole off-season. The system must treat "cam is down" as ordinary operation, not
   (`docs/sd-card-migration.md`), while the Nantahala Outdoor Center cam stays commented out.
   Two Washington-state cams — Mount Rainier (moved out of `seattle`, since it's not
   Seattle-specific) and Kalaloch Lodge, both under a new `washington` site — were also added
-  2026-07-30 while there's card headroom; may get trimmed later. Two Hawaii cams — CFHT and
+  2026-07-30 while there's card headroom; may get trimmed later. Mt. Spokane (a YouTube live
+  stream, `type: youtube`) joined them under `washington` 2026-12-15. Two Hawaii cams — CFHT and
   Subaru Telescope, both Mauna Kea observatories — were added under a new `hawaii` site,
   captured via `type: youtube` (`yt-dlp` resolves the YouTube live stream to a direct URL,
   then `ffmpeg` grabs one frame)

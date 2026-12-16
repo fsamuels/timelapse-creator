@@ -55,6 +55,9 @@
   aren't Seattle-specific: Mount Rainier (moved out of `seattle`) and Kalaloch Lodge, both
   `interval_minutes: 15`. Speculative additions while there's card headroom — expect some to
   get trimmed later.
+- **Mt. Spokane added (2026-12-15).** A YouTube live stream (`type: youtube`, pinned watch
+  URL) under the `washington` site, `interval_minutes: 15`. If the stream ID goes stale, re-pin
+  it as with the Hawaii cams.
 - **Hawaii cams added (Pi-only), first use of `type: youtube`.** Two Mauna Kea observatory
   cams — CFHT (Canada-France-Hawaii Telescope) and the Subaru Telescope — under a new
   `hawaii` site. Both are YouTube live streams, not plain images, which needed a new capture
@@ -147,6 +150,9 @@ archive/
         ...
     kalaloch-lodge/
       2026/07/
+        ...
+    mt-spokane/
+      2026/12/
         ...
   hawaii/
     cfht/
