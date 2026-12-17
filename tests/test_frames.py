@@ -317,9 +317,71 @@ def test_select_frames_drops_unreadable_without_any_filter(tmp_path):
         until=None,
         drop_dark=False,
         keep_dark=False,
+        color_only=False,
         dedupe=False,
     )
 
     selected = select_frames(args)
 
     assert [p.name for p, _ in selected] == [names[0], names[2]]
+
+
+def _write_noisy_gray_jpeg(path, size=(64, 36)):
+    """A black-and-white frame with real texture (IR night mode), not a flat fill."""
+    image = Image.new("L", size)
+    image.putdata([(x * 7 + y * 13) % 256 for y in range(size[1]) for x in range(size[0])])
+    image.convert("RGB").save(path)
+
+
+def test_drop_mono_frames_keeps_color_drops_black_and_white(tmp_path):
+    color = tmp_path / "color.jpg"
+    overcast = tmp_path / "overcast.jpg"
+    mono = tmp_path / "mono.jpg"
+    _write_jpeg(color, color=(110, 145, 195))  # blue-sky daylight
+    # Overcast snow in color mode: nearly gray, but each pixel still tinted.
+    _write_jpeg(overcast, color=(200, 205, 215))
+    _write_noisy_gray_jpeg(mono)
+    frame_list = [
+        (color, datetime(2026, 1, 1)),
+        (overcast, datetime(2026, 1, 2)),
+        (mono, datetime(2026, 1, 3)),
+    ]
+
+    result = frames.drop_mono_frames(frame_list, threshold=5)
+
+    assert [p.name for p, _ in result] == ["color.jpg", "overcast.jpg"]
+
+
+def test_drop_mono_frames_skips_unreadable_frame(tmp_path):
+    color = tmp_path / "color.jpg"
+    corrupt = tmp_path / "corrupt.jpg"
+    _write_jpeg(color, color=(110, 145, 195))
+    corrupt.write_bytes(b"not a real jpeg")
+    frame_list = [(color, datetime(2026, 1, 1)), (corrupt, datetime(2026, 1, 2))]
+
+    assert [p.name for p, _ in frames.drop_mono_frames(frame_list, threshold=5)] == ["color.jpg"]
+
+
+def test_select_frames_color_only_flag_drops_mono(tmp_path):
+    import argparse
+
+    from video.main import select_frames
+
+    month = tmp_path / "2026" / "12"
+    month.mkdir(parents=True)
+    day = "2026-12-16T12-00-00-000000-0800.jpg"
+    night = "2026-12-16T22-00-00-000000-0800.jpg"
+    _write_jpeg(month / day, color=(110, 145, 195))
+    _write_noisy_gray_jpeg(month / night)
+    args = argparse.Namespace(
+        input=tmp_path,
+        since=None,
+        until=None,
+        drop_dark=False,
+        keep_dark=False,
+        color_only=True,
+        color_threshold=5.0,
+        dedupe=False,
+    )
+
+    assert [p.name for p, _ in select_frames(args)] == [day]
