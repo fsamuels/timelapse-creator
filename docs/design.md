@@ -265,6 +265,16 @@ Pipeline:
 2. **Filter** (each stage optional, off by default):
    - `--drop-dark` / `--dark-threshold`: drop frames below a mean-brightness threshold
      (PIL grayscale mean) — night frames on an otherwise-lit webcam.
+   - `--color-only` / `--color-threshold` (default 5): drop black-and-white frames, by mean
+     per-pixel HSV saturation. Added for Bluewood base, whose camera switches to IR
+     black-and-white mode at night — those frames are gray, not dark (mean brightness ~90–100
+     vs. ~140 in daylight), so `--drop-dark` at its default threshold removed nothing.
+     Per-pixel saturation splits the two modes cleanly (Dec 2026 archive: every mono frame
+     0–2, every color frame ≥ 8); whole-image R/G/B means don't, since an overcast snow
+     scene in color mode averages to nearly gray. Color mode isn't daylight on its own: the
+     camera flips back to color at night under a groomer's headlights (those frames measured
+     ≤ 116 brightness vs. ≥ 122 for daytime color frames), so a daylight-only Bluewood base
+     video is `--color-only --drop-dark --dark-threshold 120`.
    - `--dedupe`: drop frames whose bytes exactly match the immediately preceding *kept*
      frame — residual near-duplicates that slipped past capture-time stale detection (e.g.
      frames pulled in from more than one source). Exact-hash only, matching

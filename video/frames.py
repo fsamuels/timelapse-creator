@@ -134,6 +134,35 @@ def drop_bright_frames(frame_list, threshold):
     ]
 
 
+def mean_saturation(path):
+    """Mean per-pixel HSV saturation (0-255) of a downscaled copy of the frame.
+
+    ~0 for a camera in black-and-white (IR night) mode, since every pixel is
+    gray. Per-pixel rather than comparing whole-image channel means: an
+    overcast snow scene in color mode averages out to nearly equal R/G/B but
+    its individual pixels still carry color.
+    """
+    with Image.open(path) as image:
+        small = image.convert("RGB").resize((320, 180))
+    return ImageStat.Stat(small.convert("HSV")).mean[1]
+
+
+def drop_mono_frames(frame_list, threshold):
+    """Drop frames whose mean saturation is below threshold -- black-and-white
+    frames from a camera that switches to IR mode at night (e.g. Bluewood base).
+
+    Color mode isn't the same as daylight: such a camera can flip back to color
+    at night under artificial light (a groomer's headlights), so pair this with
+    drop_dark_frames for a daylight-only video. Frames that fail to decode are
+    skipped and logged rather than raising.
+    """
+    return [
+        (path, ts)
+        for path, ts in drop_unreadable_frames(frame_list)
+        if mean_saturation(path) >= threshold
+    ]
+
+
 def drop_duplicate_frames(frame_list):
     """Drop frames whose bytes exactly match the immediately preceding kept
     frame -- residual near-duplicates that slipped past capture-time
