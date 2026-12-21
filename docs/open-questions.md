@@ -79,12 +79,12 @@ were the heaviest contributors to disk growth and now run on a 60-min `interval_
 (everything else stays at 15) — see question 11 for the revised estimate and why it drove
 an SD card upgrade regardless.
 
-**Temporary exception (2026-12-16/17):** Bluewood summit and base run every **1 minute** for
-opening day and likely the day after — crowd/lift-line motion that 15-minute frames can't
+**Temporary exception (2026-12-16 through 2026-12-21, now ended):** Bluewood summit and base
+ran every **1 minute** for opening weekend — crowd/lift-line motion that 15-minute frames can't
 show, and finer-grained frames can always be thinned at build time but never recovered
 later. At ~575 KB/frame that's roughly 0.5–0.8 GB/day per cam while the generator is on,
-against ~18 GB free at the time. Runs on its own every-minute timer (see `docs/design.md`,
-Component 1); revert both cams to `interval_minutes: 15` afterwards.
+against ~18 GB free at the time. Ran on its own every-minute timer (see `docs/design.md`,
+Component 1). Both cams are back to `interval_minutes: 15`.
 
 ## 3. What video output do we actually want? (mostly decided)
 

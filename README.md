@@ -202,9 +202,10 @@ whole off-season. The system must treat "cam is down" as ordinary operation, not
 
 - **Language/tools:** Python throughout, including the video builder (`video/`), which
   shells out to **ffmpeg** for the actual encode.
-- **Cadence:** every 15 minutes (decided; see `docs/open-questions.md` #2) — except the two
-  Bluewood cams, temporarily every 1 minute for the 2026-12-16 opening (and likely the 17th)
-  via a separate every-minute timer (`timelapse-capture-fast.timer`).
+- **Cadence:** every 15 minutes (decided; see `docs/open-questions.md` #2). Cams can
+  temporarily go as fast as every 1 minute via a separate every-minute timer
+  (`timelapse-capture-fast.timer`) — the two Bluewood cams did for opening weekend,
+  2026-12-16 through 2026-12-21.
 - **Archive:** raw JPEGs named by cam and a fixed UTC-8 (Pacific, no DST) timestamp; never
   filtered at capture time.
 - **Outages:** failed fetches are logged and skipped; *stale* frames (cam down but still
