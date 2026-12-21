@@ -213,9 +213,9 @@ The systemd units live under `deploy/pi/` (`timelapse-capture.service`,
 (`deploy/pi/README.md`), pointed at `capture/config.pi.yaml`. The capture service also
 regenerates the status page after each run via an `ExecStartPost` (see Component 3).
 
-**Sub-15-minute cams run on a second timer.** For Bluewood's 2026-12-16 opening day (and
-likely the 17th), summit and base were set to `interval_minutes: 1` to catch crowd and
-lift-line motion that 15-minute frames can't show. A single 1-minute timer doesn't work on
+**Sub-15-minute cams run on a second timer.** For Bluewood's opening weekend (2026-12-16
+through 2026-12-21), summit and base were set to `interval_minutes: 1` to catch crowd and
+lift-line motion that 15-minute frames can't show; both are back to 15 now. A single 1-minute timer doesn't work on
 the Pi Zero W: one regular run (Python startup ~10s, ~7s per saved image cam, ~30–40s per
 `yt-dlp` cam, then ~50s of status-page regeneration) takes ~3 minutes, and a `oneshot`
 service never starts a new run while the previous one is active, so every quarter-hour
