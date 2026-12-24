@@ -83,6 +83,7 @@ usage: python -m video.main [-h] -o OUTPUT [--from SINCE] [--to UNTIL]
                              [--fps FPS] [--proportional] [--duration DURATION]
                              [--min-hold MIN_HOLD] [--max-hold MAX_HOLD]
                              [--drop-dark] [--dark-threshold DARK_THRESHOLD]
+                             [--color-only] [--color-threshold COLOR_THRESHOLD]
                              [--dedupe] [--label-date] [--label-filename]
                              [--white-balance]
                              [--white-balance-patch WHITE_BALANCE_PATCH]
@@ -104,6 +105,9 @@ options:
   --max-hold MAX_HOLD     Proportional mode: maximum seconds any one frame is held (default: 2.0)
   --drop-dark             Drop frames below --dark-threshold mean brightness
   --dark-threshold N      Mean brightness (0-255) below which a frame counts as dark (default: 40.0)
+  --color-only            Drop black-and-white frames (mean saturation below --color-threshold),
+                          e.g. a camera's IR night mode; combine with --drop-dark for daylight only
+  --color-threshold N     Mean per-pixel saturation (0-255) below which a frame is black-and-white (default: 5.0)
   --dedupe                Drop frames byte-identical to the immediately preceding kept frame
   --label-date            Burn each frame's capture date into the bottom-left corner (QA aid)
   --label-filename        Burn each frame's source filename into the bottom-left corner (QA aid)
@@ -119,6 +123,11 @@ python -m video.main archive/bluewood/summit -o output/summit.mp4 --fps 24
 # One date range, dark frames and duplicates dropped
 python -m video.main archive/bluewood/summit -o output/summit.mp4 \
   --from 2026-01-05 --to 2026-02-20 --drop-dark --dedupe
+
+# Daylight only on a cam with an IR (black-and-white) night mode: drop mono frames,
+# plus dark color frames lit by artificial light at night (e.g. a groomer's headlights)
+python -m video.main archive/bluewood/base -o output/base-daylight.mp4 \
+  --from 2026-12-16 --to 2026-12-16 --color-only --drop-dark --dark-threshold 120
 
 # Proportional timing (irregular drone-photo batches), 30s target
 python -m video.main output/normalized/drone-shots -o output/drone.mp4 \

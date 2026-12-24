@@ -158,7 +158,8 @@ whole off-season. The system must treat "cam is down" as ordinary operation, not
   each frame held for a time proportional to the real gap before the next one, capped by
   `--min-hold`/`--max-hold` so no single gap dominates; right for irregularly-spaced batches
   like drone photos, where some weeks have several flights and others have one). Optional
-  `--from`/`--to` date filtering, `--drop-dark` (mean-brightness threshold) and `--dedupe`
+  `--from`/`--to` date filtering, `--drop-dark` (mean-brightness threshold), `--color-only`
+  (drop black-and-white frames, e.g. a cam's IR night mode) and `--dedupe`
   (drop residual exact-duplicate frames) filters. A frame that fails to decode (corrupt or
   truncated — a capture-time glitch, since frames are never dropped at capture time) is
   skipped with a logged warning rather than aborting the whole build — on every build, not
@@ -179,7 +180,7 @@ whole off-season. The system must treat "cam is down" as ordinary operation, not
 
   Encodes via ffmpeg's concat demuxer to H.264/`yuv420p` mp4: `python -m video.main
   <input-dir> -o output/out.mp4 [--fps N | --proportional --duration N] [--from YYYY-MM-DD]
-  [--to YYYY-MM-DD] [--drop-dark] [--dedupe] [--label-date] [--label-filename]
+  [--to YYYY-MM-DD] [--drop-dark] [--color-only] [--dedupe] [--label-date] [--label-filename]
   [--white-balance --white-balance-patch T,L,B,R --white-balance-target path]`. Outage gaps
   are skipped silently, no timestamp overlay. Two presets are built on top of the same
   `frames.py`/`encode.py` machinery: `video/daily_clip.py` (one day's clip from a cam

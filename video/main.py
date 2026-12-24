@@ -117,6 +117,20 @@ def parse_args():
         "(default: %(default)s)",
     )
     parser.add_argument(
+        "--color-only",
+        action="store_true",
+        help="Drop black-and-white frames (mean saturation below --color-threshold), e.g. a "
+        "camera's IR night mode. Combine with --drop-dark for daylight only, since some "
+        "cams switch back to color at night under artificial light",
+    )
+    parser.add_argument(
+        "--color-threshold",
+        type=float,
+        default=5.0,
+        help="Mean per-pixel saturation (0-255) below which a frame counts as black-and-white "
+        "(default: %(default)s)",
+    )
+    parser.add_argument(
         "--dedupe",
         action="store_true",
         help="Drop frames byte-identical to the immediately preceding kept frame",
@@ -189,6 +203,11 @@ def select_frames(args):
         before = len(selected)
         selected = frames.drop_bright_frames(selected, args.dark_threshold)
         log.info("dropped %d bright frame(s)", before - len(selected))
+
+    if args.color_only:
+        before = len(selected)
+        selected = frames.drop_mono_frames(selected, args.color_threshold)
+        log.info("dropped %d black-and-white frame(s)", before - len(selected))
 
     if args.dedupe:
         before = len(selected)
