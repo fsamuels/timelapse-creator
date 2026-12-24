@@ -467,3 +467,27 @@ a healthchecks.io ping after each capture run so a stoppage emails the owner. St
 unverified at time of writing: that the hardware watchdog is actually armed — the Sept 11
 recovery may have been a manual power-cycle, so it was never proven. The README has the
 check and a crash test.
+
+## 14. Keeping Pi dependencies current (open)
+
+Found 2026-12-15 while adding the Mt. Spokane cam: `yt-dlp` on the Pi was 2026.07.04
+(>90 days old) and failed with "This video is not available" on a live stream that a
+current `yt-dlp` (2026.12.12) resolved fine. The older version still worked for the Hawaii
+cams, so the breakage was per-video and silent apart from a `fetch_failed` capture-log
+entry. The cam was also absent from the status page rather than shown as failing, because
+cams with no frames yet aren't listed. Fixed by hand (`pip install --upgrade yt-dlp` in
+`/opt/timelapse-creator/.venv`).
+
+Why it will recur: `requirements.txt` is unpinned, and `deploy/pi/update.sh` runs
+`pip install -r requirements.txt` without `--upgrade`, and only when a pull brings new
+commits — so a package is never upgraded after the first install. YouTube changes break old
+`yt-dlp` releases regularly. Other packages (`requests`, etc.) drift the same way, so this
+is likely wider than `yt-dlp`.
+
+Options to weigh later:
+- `pip install --upgrade yt-dlp` in `update.sh` (cheap, targeted; the update timer runs every
+  10 min but exits early when there's nothing new, so this would only upgrade on deploys).
+- A separate weekly timer that upgrades `yt-dlp` regardless of commits.
+- Pinning everything (reproducible, but then upgrades are manual and `yt-dlp` goes stale).
+- Surfacing "no frames yet / repeated fetch_failed" cams on the status page so a silent
+  failure is visible.
